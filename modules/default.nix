@@ -7,6 +7,7 @@
     ./umbriel.nix
     ./nix.nix
     ./overlay.nix
+    ./power-profile-auto.nix
     ./security.nix
     ./ssh.nix
     ./noctalia.nix

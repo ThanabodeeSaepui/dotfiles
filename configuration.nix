@@ -90,6 +90,13 @@
   security.pam.services.sddm.enableKwallet = true;
   security.pam.services.swaylock = { };
   services.power-profiles-daemon.enable = true;
+  services.power-profile-auto = {
+    enable = true;
+    acProfile = "performance";
+    batteryProfile = "balanced";
+    lowBatteryProfile = "power-saver";
+    lowBatteryThreshold = 20;
+  };
   services.gnome.gnome-keyring.enable = true;
   services.upower.enable = true;
   # Firmware updates via fwupd/LVFS (BIOS, SSD, docks, …).
