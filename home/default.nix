@@ -34,7 +34,6 @@ in
       inputs.nix-flatpak.homeManagerModules.nix-flatpak
       inputs.noctalia.homeModules.default
       inputs.umbriel.homeModules.default
-      inputs.omp.homeManagerModules.default
     ];
 
     home.stateVersion = "25.05";

@@ -28,7 +28,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    omp.url = "github:can1357/oh-my-pi";
+    # Prebuilt single-file binary from the latest GitHub release.
+    # `nix flake update omp` refreshes the locked narHash from the moving URL.
+    omp = {
+      url = "https://github.com/can1357/oh-my-pi/releases/latest/download/omp-linux-x64";
+      flake = false;
+    };
   };
 
   outputs =

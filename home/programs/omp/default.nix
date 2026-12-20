@@ -1,5 +1,8 @@
+{ pkgs, inputs, ... }:
 {
-  programs.omp = {
-    enable = true;
-  };
+  home.packages = [
+    (pkgs.callPackage ./package.nix {
+      src = inputs.omp;
+    })
+  ];
 }
