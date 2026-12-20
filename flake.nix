@@ -16,6 +16,8 @@
     # paths stop matching umbriel.cachix.org.
     umbriel.url = "github:noctalia-dev/umbriel/cachix";
 
+    luciole.url = "github:noctalia-dev/luciole/cachix";
+
     nix-flatpak.url = "github:gmodena/nix-flatpak";
 
     noctalia = {

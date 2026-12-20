@@ -5,15 +5,6 @@
   inputs,
   ...
 }:
-let
-  # Flatpak refuses to share an autofs path unless it finishes mounting within
-  # its 200 ms probe. Trigger /mnt/easyacc's systemd automount before starting
-  # the sandbox so the CIFS share is visible when Dolphin starts.
-  dolphinFlatpak = pkgs.writeShellScript "dolphin-flatpak" ''
-    ${pkgs.coreutils}/bin/timeout 5 ${pkgs.coreutils}/bin/stat -L /mnt/easyacc >/dev/null 2>&1 || true
-    exec ${pkgs.flatpak}/bin/flatpak run --branch=stable --arch=x86_64 --command=dolphin org.kde.dolphin "$@"
-  '';
-in
 {
   imports = [
     inputs.home-manager.nixosModules.home-manager
@@ -32,6 +23,7 @@ in
       ./packages
       ./programs
       inputs.nix-flatpak.homeManagerModules.nix-flatpak
+      inputs.luciole.homeModules.default
       inputs.noctalia.homeModules.default
       inputs.umbriel.homeModules.default
     ];
@@ -89,6 +81,8 @@ in
       obs-studio.enable = true;
 
       waybar.enable = true;
+
+      luciole.enable = true;
     };
     services = {
       network-manager-applet.enable = true;
@@ -112,21 +106,11 @@ in
         # "org.libreoffice.LibreOffice"
         "org.onlyoffice.desktopeditors"
         "org.kde.okular"
-        "org.kde.dolphin"
         "org.kde.filelight"
         "com.vysp3r.ProtonPlus"
         "org.freecad.FreeCAD"
         "com.nextcloud.desktopclient.nextcloud"
       ];
-      overrides.settings."org.kde.dolphin" = {
-        Context.filesystems = [
-          "/mnt/easyacc:rw"
-          "/mnt/data:rw"
-        ];
-        # Flatpak Dolphin ships org.freedesktop.FileManager1.service but
-        # Flatpak does not export it; let the sandbox own the name.
-        "[Session Bus Policy]"."org.freedesktop.FileManager1" = "own";
-      };
     };
 
     dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
@@ -149,40 +133,9 @@ in
       enable = true;
       defaultApplications = {
         "application/pdf" = "org.kde.okular.desktop";
-        "inode/directory" = "org.kde.dolphin.desktop";
+        "inode/directory" = "dev.noctalia.luciole.desktop";
       };
     };
-
-    # Expose Flatpak Dolphin as the session's org.freedesktop.FileManager1
-    # provider (used by "Show in folder" actions in apps such as Brave).
-    xdg.dataFile."dbus-1/services/org.freedesktop.FileManager1.service".text = ''
-      [D-BUS Service]
-      Name=org.freedesktop.FileManager1
-      Exec=${dolphinFlatpak} --daemon
-    '';
-
-    # Launch Dolphin through the wrapper so /mnt/easyacc is mounted before the
-    # Flatpak sandbox is created.
-    xdg.dataFile."applications/org.kde.dolphin.desktop".source = "${pkgs.makeDesktopItem {
-      name = "org.kde.dolphin";
-      desktopName = "Dolphin";
-      genericName = "File Manager";
-      comment = "Manage your files";
-      exec = "${dolphinFlatpak} %u";
-      icon = "org.kde.dolphin";
-      terminal = false;
-      categories = [
-        "Qt"
-        "KDE"
-        "System"
-        "FileTools"
-        "FileManager"
-      ];
-      mimeTypes = [ "inode/directory" ];
-      extraConfig = {
-        StartupWMClass = "dolphin";
-      };
-    }}/share/applications/org.kde.dolphin.desktop";
 
     home.sessionVariables = {
       # We use lib.mkForce to resolve the conflict

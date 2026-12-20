@@ -2,7 +2,7 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ config, pkgs, ... }:
+{ config, pkgs, inputs, ... }:
 
 {
   imports = [
@@ -118,9 +118,21 @@
   xdg.portal = {
     enable = true;
     xdgOpenUsePortal = true;
-    config.common.default = "*";
-    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+    config.common = {
+      default = "*";
+      "org.freedesktop.impl.portal.FileChooser" = [
+        "luciole"
+        "gtk"
+      ];
+    };
+    extraPortals = [
+      pkgs.xdg-desktop-portal-gtk
+      inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
+    ];
   };
+
+  # Trash and remote folders (SMB, SFTP, WebDAV) for Luciole.
+  services.gvfs.enable = true;
 
   services.resolved = {
     enable = true;
@@ -187,8 +199,16 @@
       "x-systemd.automount"
       "noauto"
       "nofail"
+      "x-gvfs-show"
+      "x-gvfs-name=Easyacc"
     ];
   };
+
+  # List /mnt/data in file managers that follow GVfs mount metadata.
+  fileSystems."/mnt/data".options = [
+    "x-gvfs-show"
+    "x-gvfs-name=Data"
+  ];
 
   fonts = {
     enableDefaultPackages = true;
